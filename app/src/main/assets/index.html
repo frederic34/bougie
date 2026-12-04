@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Une bougie</title>
+<style>
+/* VOICE: calme, intime, presque silencieux.
+   IDEA: une bougie posée dans une pièce sombre, sa lumière comme seul sujet.
+   PICTURE: la bougie au centre, flamme vivante, halo chaud qui respire sur le mur.
+   COLOUR and TYPE: nuit brune #120c08, cire ivoire, flamme ambre ; Cormorant italique discret.
+   LAYOUT: plein écran, une seule composition, une ligne d'aide en bas. */
+:root{color-scheme:dark;--bg:#120c08;--ink:#e9d9c2;--wax:#efe4cf}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Georgia,"Noto Serif",serif;touch-action:none;overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.room{position:fixed;inset:0;background:radial-gradient(120% 80% at 50% 100%,#1d130c 0%,#120c08 55%,#0b0705 100%)}
+.halo{position:absolute;left:50%;top:var(--fy);width:170vmax;height:170vmax;transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle,rgba(255,170,70,.30) 0%,rgba(255,130,40,.14) 14%,rgba(180,80,20,.05) 32%,transparent 55%);
+  opacity:var(--glow,1);transition:opacity .9s ease;pointer-events:none;mix-blend-mode:screen}
+.table{position:absolute;left:0;right:0;bottom:0;height:22vh;background:linear-gradient(#2a1b11,#150d08);box-shadow:0 -1px 0 rgba(255,190,120,.08)}
+.table::before{content:"";position:absolute;left:50%;top:0;width:min(70vw,520px);height:60px;transform:translate(-50%,-30%);border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,170,80,calc(.28*var(--glow,1))),transparent);transition:opacity .9s}
+.stage{position:absolute;left:50%;bottom:22vh;transform:translateX(-50%);width:var(--w);cursor:pointer}
+.candle{position:relative;width:100%;height:var(--h);border-radius:6px 6px 3px 3px / 10px 10px 3px 3px;
+  background:linear-gradient(90deg,#b9a588 0%,#efe4cf 22%,#fff8ea 40%,#efe4cf 62%,#c9b597 85%,#9d8a6f 100%);
+  box-shadow:inset 0 14px 18px -10px rgba(255,190,110,calc(.65*var(--glow,1))),0 10px 30px rgba(0,0,0,.5)}
+.candle::before{content:"";position:absolute;left:0;right:0;top:-7px;height:16px;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 60%,#f7e2b8 0%,#e8d6b6 45%,#cdb998 100%);box-shadow:inset 0 2px 4px rgba(120,80,40,.35)}
+.drip{position:absolute;top:2px;width:9px;border-radius:0 0 6px 6px;background:linear-gradient(90deg,#d9c8aa,#fbf3e3,#d9c8aa)}
+.shadow{position:absolute;left:50%;bottom:-8px;width:180%;height:16px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent)}
+.wick{position:absolute;left:50%;top:-22px;width:3px;height:18px;margin-left:-1.5px;border-radius:2px;background:linear-gradient(#111 0%,#3a2a1c 70%,#6b5238 100%)}
+.wick::after{content:"";position:absolute;left:-1px;top:-2px;width:5px;height:5px;border-radius:50%;background:#ff7a2a;box-shadow:0 0 6px 2px rgba(255,110,30,.8);opacity:var(--ember,0);transition:opacity 2.5s}
+.flame{position:absolute;left:50%;bottom:calc(100% + 12px);width:34px;height:96px;margin-left:-17px;transform-origin:50% 100%;
+  transform:rotate(var(--lean,0deg)) scale(var(--fs,1),var(--fsy,1));transition:opacity .35s, transform .12s linear;opacity:var(--on,1)}
+.flame i{position:absolute;left:50%;bottom:0;transform:translateX(-50%);border-radius:50% 50% 50% 50% / 62% 62% 38% 38%}
+.f-outer{width:34px;height:96px;background:radial-gradient(ellipse at 50% 78%,rgba(255,240,200,.95) 0%,rgba(255,190,80,.85) 35%,rgba(255,120,30,.55) 62%,rgba(255,80,10,0) 80%);filter:blur(2px);animation:flick 2.1s ease-in-out infinite}
+.f-mid{width:20px;height:66px;background:radial-gradient(ellipse at 50% 80%,#fffef6 0%,#fff2c4 45%,rgba(255,210,120,.0) 85%);filter:blur(1px);animation:flick 1.6s ease-in-out infinite reverse}
+.f-blue{width:14px;height:20px;bottom:-2px!important;background:radial-gradient(ellipse at 50% 70%,rgba(70,110,255,.85),rgba(90,120,255,0) 75%);filter:blur(1.5px)}
+.f-glow{width:140px;height:180px;bottom:-30px!important;background:radial-gradient(closest-side,rgba(255,180,80,.35),transparent);border-radius:50%!important;filter:blur(6px)}
+@keyframes flick{0%,100%{transform:translateX(-50%) scale(1,1)}25%{transform:translateX(-52%) scale(.97,1.04)}50%{transform:translateX(-48%) scale(1.03,.97)}75%{transform:translateX(-51%) scale(.98,1.02)}}
+canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hint{position:absolute;left:0;right:0;bottom:max(18px,4vh);text-align:center;font-style:italic;font-size:17px;color:rgba(233,217,194,.55);transition:opacity .6s;padding:0 16px}
+</style>
+
+<main class="room" id="room">
+  <div class="halo" id="halo"></div>
+  <div class="table"></div>
+  <div class="stage" id="stage" role="button" tabindex="0" aria-label="Souffler ou rallumer la bougie">
+    <div class="shadow"></div>
+    <div class="candle" id="candle">
+      <div class="drip" style="left:18%;height:34px"></div>
+      <div class="drip" style="left:63%;height:52px;width:8px"></div>
+      <div class="drip" style="left:81%;height:22px;width:7px"></div>
+      <div class="wick"></div>
+      <div class="flame" id="flame">
+        <i class="f-glow"></i><i class="f-outer"></i><i class="f-mid"></i><i class="f-blue"></i>
+      </div>
+    </div>
+  </div>
+  <canvas id="smoke"></canvas>
+  <p class="hint" id="hint">Bouge le doigt ou la souris pour faire danser la flamme. Touche la bougie pour la souffler.</p>
+</main>
+
+<script>
+{
+const root=document.documentElement, room=document.getElementById('room'), stage=document.getElementById('stage'),
+  flame=document.getElementById('flame'), hint=document.getElementById('hint'), cv=document.getElementById('smoke'), cx=cv.getContext('2d');
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let lit=true, wind=0, windT=0, lastX=null, t0=performance.now(), parts=[];
+
+function size(){
+  const vh=innerHeight, vw=innerWidth;
+  const w=Math.max(54,Math.min(96,vw*.16)), h=Math.max(150,Math.min(300,vh*.36));
+  stage.style.setProperty('--w',w+'px'); stage.style.setProperty('--h',h+'px');
+  const fy=vh-vh*.22-h-70; root.style.setProperty('--fy',fy+'px');
+  cv.width=vw*devicePixelRatio; cv.height=vh*devicePixelRatio; cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+}
+const ro=new ResizeObserver(size); ro.observe(document.body); size();
+
+function move(x){
+  if(lastX!==null) windT=Math.max(-1,Math.min(1,windT+(x-lastX)/120));
+  lastX=x;
+}
+room.addEventListener('pointermove',e=>move(e.clientX));
+room.addEventListener('pointerleave',()=>{lastX=null});
+
+function wickPos(){const r=flame.getBoundingClientRect();return {x:r.left+r.width/2,y:r.bottom}}
+
+let hideT;function showHint(){hint.style.opacity=1;clearTimeout(hideT);hideT=setTimeout(()=>hint.style.opacity=0,6000)}
+showHint();
+function toggle(){
+  lit=!lit;
+  root.style.setProperty('--on',lit?1:0);
+  root.style.setProperty('--glow',lit?1:.06);
+  root.style.setProperty('--ember',lit?0:1);
+  if(!lit){
+    const p=wickPos();
+    for(let i=0;i<70;i++) parts.push({x:p.x,y:p.y,vx:(Math.random()-.5)*.4+windT*.6,vy:-.6-Math.random()*1.1,r:3+Math.random()*4,a:.35+Math.random()*.25,life:0,d:i*3});
+    setTimeout(()=>{if(!lit)root.style.setProperty('--ember',0)},2200);
+    hint.textContent='Touche la mèche pour rallumer.';showHint();
+  } else hint.textContent='Bouge le doigt ou la souris pour faire danser la flamme. Touche la bougie pour la souffler.';
+}
+stage.addEventListener('click',toggle);
+stage.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}});
+
+function frame(now){
+  const t=(now-t0)/1000;
+  windT*=.94; wind+= (windT-wind)*.08;
+  if(lit && !reduce){
+    const n=Math.sin(t*7.3)*.5+Math.sin(t*13.1)*.3+Math.sin(t*2.1)*.6;
+    const gust=Math.random()<.01?(Math.random()-.5)*6:0;
+    root.style.setProperty('--lean',(wind*28+n*2.2+gust)+'deg');
+    root.style.setProperty('--fs',(1+Math.sin(t*9.7)*.04-Math.abs(wind)*.15).toFixed(3));
+    root.style.setProperty('--fsy',(1+Math.sin(t*6.1)*.06+Math.sin(t*17)*.02+Math.abs(wind)*.12).toFixed(3));
+    root.style.setProperty('--glow',(0.9+Math.sin(t*5.3)*.05+Math.sin(t*11.9)*.04+Math.random()*.03).toFixed(3));
+  }
+  cx.clearRect(0,0,innerWidth,innerHeight);
+  parts=parts.filter(p=>p.life<260);
+  for(const p of parts){
+    if(p.d>0){p.d--;continue}
+    p.life++; p.x+=p.vx+Math.sin((p.life+p.y)*.05)*.5+wind*.8; p.y+=p.vy; p.r+=.12; p.vy*=.995;
+    const a=p.a*(1-p.life/260);
+    const g=cx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);
+    g.addColorStop(0,`rgba(200,190,180,${a})`); g.addColorStop(1,'rgba(200,190,180,0)');
+    cx.fillStyle=g; cx.beginPath(); cx.arc(p.x,p.y,p.r,0,7); cx.fill();
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icône 108x108 : zone sûre au centre (66x66) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- halo -->
+    <path android:pathData="M54,22m-20,0a20,20 0,1 1,40 0a20,20 0,1 1,-40 0"
+        android:fillColor="#33FFAA46" />
+    <!-- flamme -->
+    <path android:pathData="M54,22 C60,30 62,36 62,41 C62,46 58.5,50 54,50 C49.5,50 46,46 46,41 C46,36 48,30 54,22 Z"
+        android:fillColor="#FFFF9A2E" />
+    <path android:pathData="M54,32 C57,37 58,40 58,43 C58,46 56,48 54,48 C52,48 50,46 50,43 C50,40 51,37 54,32 Z"
+        android:fillColor="#FFFFF2C4" />
+    <!-- mèche -->
+    <path android:pathData="M53.2,48 L54.8,48 L54.8,55 L53.2,55 Z" android:fillColor="#FF2A1E14" />
+    <!-- bougie -->
+    <path android:pathData="M44,55 L64,55 L64,82 Q64,84 62,84 L46,84 Q44,84 44,82 Z"
+        android:fillColor="#FFEFE4CF" />
+    <path android:pathData="M58,55 L64,55 L64,82 Q64,84 62,84 L58,84 Z" android:fillColor="#FFC9B597" />
+    <path android:pathData="M48,55 L51,55 L51,64 Q49.5,66 48,64 Z" android:fillColor="#FFFBF3E3" />
+</vector>
