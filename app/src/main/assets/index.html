@@ -45,6 +45,22 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Georgia,"Noto 
 .f-glow{width:140px;height:180px;bottom:-30px!important;background:radial-gradient(closest-side,rgba(255,180,80,.35),transparent);border-radius:50%!important;filter:blur(6px)}
 @keyframes flick{0%,100%{transform:translateX(-50%) scale(1,1)}25%{transform:translateX(-52%) scale(.97,1.04)}50%{transform:translateX(-48%) scale(1.03,.97)}75%{transform:translateX(-51%) scale(.98,1.02)}}
 canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pill{position:absolute;left:50%;top:max(14px,env(safe-area-inset-top));transform:translateX(-50%);display:flex;align-items:center;gap:8px;max-width:calc(100% - 32px);
+  min-height:44px;padding:0 18px;border:1px solid rgba(233,217,194,.18);border-radius:22px;background:rgba(18,12,8,.55);color:rgba(233,217,194,.8);
+  font:inherit;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;backdrop-filter:blur(6px)}
+.pill[hidden],.sheet[hidden]{display:none}
+.pill .dot{flex:none;width:8px;height:8px;border-radius:50%;background:#ffb050;box-shadow:0 0 8px #ff9a2e}
+.pill.warn .dot{background:#8a7a6a;box-shadow:none}
+.pill:focus-visible,.sheet button:focus-visible,.sheet input:focus-visible{outline:2px solid #ffb050;outline-offset:2px}
+.sheet{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:rgba(5,3,2,.6);z-index:5}
+.sheet form{width:min(100%,360px);padding:22px;border-radius:16px;background:#201610;border:1px solid rgba(233,217,194,.14);box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.sheet label{display:block;font-size:22px;margin-bottom:12px}
+.sheet input{width:100%;height:48px;padding:0 14px;border-radius:10px;border:1px solid rgba(233,217,194,.25);background:#120c08;color:var(--ink);
+  font:600 18px/1 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;user-select:text}
+.sheet p{margin:12px 0 18px;font-size:16px;color:rgba(233,217,194,.65)}
+.sheet .row{display:flex;gap:10px;justify-content:flex-end}
+.sheet button{min-height:44px;padding:0 18px;border-radius:10px;border:0;font:inherit;font-size:17px;background:transparent;color:var(--ink);cursor:pointer}
+.sheet .ok{background:#ffb050;color:#2a1608}
 .hint{position:absolute;left:0;right:0;bottom:max(18px,4vh);text-align:center;font-style:italic;font-size:17px;color:rgba(233,217,194,.55);transition:opacity .6s;padding:0 16px}
 </style>
 
@@ -64,6 +80,15 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
     </div>
   </div>
   <canvas id="smoke"></canvas>
+  <button class="pill" id="pill" hidden><span class="dot"></span><span id="pillTxt"></span></button>
+  <div class="sheet" id="sheet" hidden>
+    <form id="groupForm">
+      <label for="groupIn">Code de groupe</label>
+      <input id="groupIn" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <p>Les bougies qui ont le même code s'allument et s'éteignent ensemble.</p>
+      <div class="row"><button type="button" id="cancel">Annuler</button><button type="submit" class="ok">Valider</button></div>
+    </form>
+  </div>
   <p class="hint" id="hint">Bouge le doigt ou la souris pour faire danser la flamme. Touche la bougie pour la souffler.</p>
 </main>
 
@@ -94,8 +119,9 @@ function wickPos(){const r=flame.getBoundingClientRect();return {x:r.left+r.widt
 
 let hideT;function showHint(){hint.style.opacity=1;clearTimeout(hideT);hideT=setTimeout(()=>hint.style.opacity=0,6000)}
 showHint();
-function toggle(){
-  lit=!lit;
+function setLit(on,remote){
+  if(on===lit) return;
+  lit=on;
   root.style.setProperty('--on',lit?1:0);
   root.style.setProperty('--glow',lit?1:.06);
   root.style.setProperty('--ember',lit?0:1);
@@ -103,11 +129,41 @@ function toggle(){
     const p=wickPos();
     for(let i=0;i<70;i++) parts.push({x:p.x,y:p.y,vx:(Math.random()-.5)*.4+windT*.6,vy:-.6-Math.random()*1.1,r:3+Math.random()*4,a:.35+Math.random()*.25,life:0,d:i*3});
     setTimeout(()=>{if(!lit)root.style.setProperty('--ember',0)},2200);
-    hint.textContent='Touche la mèche pour rallumer.';showHint();
-  } else hint.textContent='Bouge le doigt ou la souris pour faire danser la flamme. Touche la bougie pour la souffler.';
+    hint.textContent='Touche la mèche pour rallumer.';
+  } else hint.textContent='Bouge le doigt pour faire danser la flamme. Touche la bougie pour la souffler.';
+  if(!remote) showHint();
+}
+function toggle(){
+  setLit(!lit,false);
+  try{ if(window.AndroidBougie) AndroidBougie.toggled(lit) }catch(e){}
 }
 stage.addEventListener('click',toggle);
 stage.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}});
+
+/* Synchro avec les bougies proches (appli Android uniquement) */
+const pill=document.getElementById('pill'), pillTxt=document.getElementById('pillTxt'),
+  sheet=document.getElementById('sheet'), form=document.getElementById('groupForm'), input=document.getElementById('groupIn');
+const hasBridge=!!window.AndroidBougie;
+let group=hasBridge?AndroidBougie.group():'';
+function plural(n){return n===0?'Aucune bougie à proximité':n===1?'1 bougie à proximité':n+' bougies à proximité'}
+window.bougie={
+  remote:on=>setLit(!!on,true),
+  status:(msg,n,g)=>{
+    if(g) group=g;
+    pill.classList.toggle('warn',!!msg);
+    pillTxt.textContent=(msg||plural(n))+' · '+group;
+  }
+};
+if(hasBridge){pill.hidden=false;bougie.status('',0,group)}
+pill.addEventListener('click',()=>{input.value=group;sheet.hidden=false;setTimeout(()=>input.focus(),50)});
+document.getElementById('cancel').addEventListener('click',()=>{sheet.hidden=true});
+form.addEventListener('submit',e=>{
+  e.preventDefault();
+  const g=input.value.trim().toUpperCase().slice(0,20)||'BOUGIE';
+  group=g; sheet.hidden=true;
+  try{ AndroidBougie.setGroup(g) }catch(err){}
+  bougie.status('',0,g);
+});
 
 function frame(now){
   const t=(now-t0)/1000;
