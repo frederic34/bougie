@@ -1,6 +1,7 @@
 package fr.frederic.bougie;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothManager;
@@ -118,6 +119,7 @@ public class MainActivity extends Activity implements BleSync.Listener {
     }
 
     /** Vérifie autorisations et Bluetooth, puis lance la synchro. */
+    @SuppressLint("MissingPermission")
     private void startSync() {
         List<String> missing = new ArrayList<>();
         for (String p : neededPermissions())

@@ -10,13 +10,27 @@ android {
         applicationId 'fr.frederic.bougie'
         minSdk 26
         targetSdk 35
-        versionCode 1
-        versionName '1.0'
+        // Surchargés par la CI : -PversionCode=… -PversionName=…
+        versionCode((project.findProperty('versionCode') ?: '1').toString().toInteger())
+        versionName((project.findProperty('versionName') ?: '1.0').toString())
+    }
+
+    // Clé de signature fournie par la CI (secrets GitHub), jamais commitée.
+    signingConfigs {
+        release {
+            if (System.getenv('KEYSTORE_FILE')) {
+                storeFile file(System.getenv('KEYSTORE_FILE'))
+                storePassword System.getenv('KEYSTORE_PASSWORD')
+                keyAlias System.getenv('KEY_ALIAS')
+                keyPassword System.getenv('KEY_PASSWORD')
+            }
+        }
     }
 
     buildTypes {
         release {
             minifyEnabled false
+            if (System.getenv('KEYSTORE_FILE')) signingConfig signingConfigs.release
         }
     }
 
